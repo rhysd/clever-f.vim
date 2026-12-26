@@ -1335,6 +1335,24 @@ Describe clever_f#_mark_direct()
             Assert Equals(GetHighlightedPositions(), s)
         End
 
+        It should count multibyte uppercase characters in smart-case mode
+            call setline(1, 'xＢＢ')
+            normal! gg0
+            call clever_f#_mark_direct(1, 1)
+            Assert Equals(sort(map(getmatches(), 'v:val.pos1[1]'), 'n'), [2])
+            call clearmatches()
+            call clever_f#_mark_direct(1, 2)
+            Assert Equals(sort(map(getmatches(), 'v:val.pos1[1]'), 'n'), [5])
+            call clearmatches()
+            call setline(1, 'ＢＢx')
+            normal! gg$
+            call clever_f#_mark_direct(0, 1)
+            Assert Equals(sort(map(getmatches(), 'v:val.pos1[1]'), 'n'), [4])
+            call clearmatches()
+            call clever_f#_mark_direct(0, 2)
+            Assert Equals(sort(map(getmatches(), 'v:val.pos1[1]'), 'n'), [1])
+        End
+
         It should highlight backward characters
             normal! gg$
             "        pOge huga Hiyo pOy#
